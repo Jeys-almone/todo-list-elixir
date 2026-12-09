@@ -49,6 +49,26 @@ defmodule ElixirTodoListWeb.TodoLive do
   end
 
   @impl true
+  def handle_event("toggle_complete", %{"id" => id, "task" => task_params}, socket) do
+    # 1. Busca a tarefa correspondente no banco
+    task = Repo.get!(Task, id)
+
+    # 2. Lê o novo estado do checkbox
+    # (graças ao campo oculto, "completed" é sempre "true" ou "false")
+    completed_status = task_params["completed"] == "true"
+
+    # 3. Changeset de ATUALIZAÇÃO (parte da struct vinda do banco)
+    changeset = Task.changeset(task, %{completed: completed_status})
+
+    # 4. Atualiza o registro no banco
+    Repo.update(changeset)
+
+    # 5. Recarrega a lista para atualizar a UI
+    socket = assign(socket, tasks: Repo.all(Task))
+    {:noreply, socket}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
@@ -69,9 +89,28 @@ defmodule ElixirTodoListWeb.TodoLive do
           <li
             :for={task <- @tasks}
             id={"task-#{task.id}"}
-            class={"flex justify-between items-center p-2 border-b #{if task.completed, do: "line-through opacity-60"}"}
+            class="flex justify-between items-center p-2 border-b"
           >
-            <span>{task.title}</span>
+            <% task_form = Task.changeset(task, %{}) |> to_form(id: "task-#{task.id}") %>
+            <.form
+              for={task_form}
+              phx-change="toggle_complete"
+              phx-value-id={task.id}
+              class="flex-grow"
+            >
+              <div class="flex items-center space-x-4">
+                <.input
+                  type="checkbox"
+                  field={task_form[:completed]}
+                  class="flex-shrink-0"
+                />
+                <%!-- Um <label> separado para controle total do estilo --%>
+                <label class={if task.completed, do: "line-through opacity-60", else: ""}>
+                  {task.title}
+                </label>
+              </div>
+            </.form>
+
             <.button
               type="button"
               phx-click="delete"
