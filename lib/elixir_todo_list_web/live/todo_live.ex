@@ -50,20 +50,12 @@ defmodule ElixirTodoListWeb.TodoLive do
 
   @impl true
   def handle_event("toggle_complete", %{"id" => id, "task" => task_params}, socket) do
-    # 1. Busca a tarefa correspondente no banco
     task = Repo.get!(Task, id)
-
-    # 2. Lê o novo estado do checkbox
-    # (graças ao campo oculto, "completed" é sempre "true" ou "false")
     completed_status = task_params["completed"] == "true"
 
-    # 3. Changeset de ATUALIZAÇÃO (parte da struct vinda do banco)
     changeset = Task.changeset(task, %{completed: completed_status})
-
-    # 4. Atualiza o registro no banco
     Repo.update(changeset)
 
-    # 5. Recarrega a lista para atualizar a UI
     socket = assign(socket, tasks: Repo.all(Task))
     {:noreply, socket}
   end
@@ -104,8 +96,11 @@ defmodule ElixirTodoListWeb.TodoLive do
                   field={task_form[:completed]}
                   class="flex-shrink-0"
                 />
-                <%!-- Um <label> separado para controle total do estilo --%>
-                <label class={if task.completed, do: "line-through opacity-60", else: ""}>
+                <label class={
+                  if task.completed,
+                    do: "line-through text-gray-400 italic",
+                    else: "font-medium"
+                }>
                   {task.title}
                 </label>
               </div>
@@ -115,7 +110,7 @@ defmodule ElixirTodoListWeb.TodoLive do
               type="button"
               phx-click="delete"
               phx-value-id={task.id}
-              class="!p-2 !bg-red-600 hover:!bg-red-700 text-white font-bold rounded-full"
+              class="!p-1 !bg-red-500 hover:!bg-red-700 text-white font-bold rounded-full"
             >
               &times;
             </.button>
