@@ -1,6 +1,6 @@
 # Todo List — Elixir + Phoenix LiveView
 
-**Aluno(a):** César Roberto Ferreira Cardoso Filho
+**Aluno(a):** César Roberto Ferreira Cardoso Filho, Jeysraelly Almone da Silva
 
 **Tutorial original:** [Como Criar um App "Todo List" com Elixir e LiveView do Zero](https://lambdageo-edu.github.io/lambdageo-tutorials/elixir/)
 
